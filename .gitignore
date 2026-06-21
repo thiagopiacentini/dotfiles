@@ -1,0 +1,23 @@
+# Backups
+*.bak
+*.bak-*
+*.backup
+
+# Logs e temporarios
+*.log
+*.tmp
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Segredos — NUNCA versionar
+*.key
+*.pem
+*.pfx
+*.token
+.env
+.env.*
+secrets/
+credentials/
