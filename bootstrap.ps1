@@ -54,25 +54,37 @@ $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" +
             [Environment]::GetEnvironmentVariable("Path", "User")
 
 # ---------- Nerd Font ----------
-Write-Step "Instalando Nerd Font (CaskaydiaCove) via Oh My Posh"
-if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
-    $fontDir = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts"
-    $hasFont = Test-Path $fontDir -PathType Container
-    $alreadyInstalled = $hasFont -and (Get-ChildItem $fontDir -Filter "Caskaydia*NerdFont*.ttf" -ErrorAction SilentlyContinue)
-    if ($alreadyInstalled) {
-        Write-Skip "CaskaydiaCove Nerd Font ja instalada"
+Write-Step "Verificando Nerd Font (CaskaydiaCove)"
+# Verifica em ambas as pastas de fontes do Windows:
+#  - C:\Windows\Fonts                              (system-wide, precisa admin pra instalar)
+#  - %LOCALAPPDATA%\Microsoft\Windows\Fonts        (por usuario, nao precisa admin)
+$fontDirs = @(
+    "$env:LOCALAPPDATA\Microsoft\Windows\Fonts",
+    "C:\Windows\Fonts"
+) | Where-Object { Test-Path $_ }
+
+$existingFont = Get-ChildItem -Path $fontDirs -Filter "Caskaydia*NerdFont*.ttf" -ErrorAction SilentlyContinue |
+                Select-Object -First 1
+
+if ($existingFont) {
+    Write-Skip "CaskaydiaCove Nerd Font ja instalada ($($existingFont.Directory))"
+} elseif (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
+    Write-Host "    instalando via oh-my-posh (pode demorar alguns segundos)..."
+    # --headless = sem interface interativa (TUI)
+    # Redireciona stderr pra pegar erros. Verifica $LASTEXITCODE de verdade.
+    oh-my-posh font install CaskaydiaCove --headless 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Ok "Nerd Font instalada"
     } else {
-        try {
-            oh-my-posh font install CaskaydiaCove --user
-            Write-Ok "Nerd Font instalada"
-        } catch {
-            Write-Warn "Falha ao instalar Nerd Font: $($_.Exception.Message)"
-            Write-Warn "Depois rode: oh-my-posh font install CaskaydiaCove --user"
-        }
+        Write-Warn "oh-my-posh font install falhou (codigo $LASTEXITCODE)"
+        Write-Warn "Fallback manual:"
+        Write-Warn "  1. Baixe em https://www.nerdfonts.com/font-downloads (CaskaydiaCove)"
+        Write-Warn "  2. Extraia e clique direito nos .ttf > Instalar"
     }
 } else {
-    Write-Warn "oh-my-posh ainda nao esta no PATH. Reabra o terminal e rode:"
-    Write-Warn "  oh-my-posh font install CaskaydiaCove --user"
+    Write-Warn "oh-my-posh ainda nao esta no PATH desta sessao."
+    Write-Warn "Reabra o terminal e rode:"
+    Write-Warn "  oh-my-posh font install CaskaydiaCove --headless"
 }
 
 # ---------- Final ----------
