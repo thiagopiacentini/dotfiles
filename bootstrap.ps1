@@ -3,15 +3,6 @@
 # Fase 0: instala pre-requisitos do sistema numa maquina Windows nova.
 #
 # Roda no Windows PowerShell 5.1 (o padrao do Windows) ou no PowerShell 7.
-# Ordem tipica na maquina nova:
-#   1. Windows PowerShell:
-#        Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-#        winget install --id GitHub.cli -e
-#        gh auth login
-#        gh repo clone SEU_USER/dotfiles C:\onde-quiser\dotfiles
-#   2. cd para o repo e roda: .\bootstrap.ps1
-#   3. Fecha e abre o PowerShell 7 (pwsh)
-#   4. Volta pro repo e roda: .\install.ps1
 #
 # Idempotente: pula o que ja esta instalado.
 # =============================================================================
@@ -33,9 +24,9 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
 Write-Ok "winget disponivel"
 
 # ---------- Pacotes pre-requisito ----------
+# Git.Git ja inclui o Git Bash e o Git Credential Manager.
 $packages = @(
-    @{ Id = 'Git.Git';                     Nome = 'Git' }
-    @{ Id = 'GitHub.cli';                  Nome = 'GitHub CLI (gh)' }
+    @{ Id = 'Git.Git';                     Nome = 'Git (inclui Git Bash e Credential Manager)' }
     @{ Id = 'Microsoft.PowerShell';        Nome = 'PowerShell 7' }
     @{ Id = 'Microsoft.WindowsTerminal';   Nome = 'Windows Terminal' }
     @{ Id = 'JanDeDobbeleer.OhMyPosh';     Nome = 'Oh My Posh' }
