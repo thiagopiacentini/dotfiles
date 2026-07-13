@@ -27,22 +27,24 @@ dotfiles/
 
 O repositório é privado, então os passos são:
 
-### 1. Instalar Git + GitHub CLI e clonar
+### 1. Instalar Git e clonar
 
 No **Windows PowerShell** padrão (o que já vem no Windows):
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
-winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements
 ```
 
-Feche e reabra o PowerShell (pra o PATH atualizar), depois autentique e clone. Escolha um caminho de sua preferência — pode ser qualquer lugar:
+O Git for Windows já vem com o **Git Bash** e o **Git Credential Manager** (GCM), que cuida da autenticação sem precisar de PAT manual.
+
+Feche e reabra o PowerShell (pra o PATH atualizar) e clone. Escolha o caminho onde preferir — pode ser qualquer lugar:
 
 ```powershell
-gh auth login
-gh repo clone SEU_USER/dotfiles C:\dev\dotfiles
+git clone https://github.com/SEU_USER/dotfiles.git C:\dev\dotfiles
 ```
+
+Na primeira vez, o Git Credential Manager abre uma janela do navegador para você autenticar no GitHub. As credenciais ficam salvas no Windows Credential Manager e os próximos `clone`/`push`/`pull` não pedem mais nada.
 
 Exemplos válidos de caminho: `C:\dev\dotfiles`, `D:\projetos\dotfiles`, `$HOME\dotfiles`. Os scripts detectam o path automaticamente via `$PSScriptRoot`.
 
@@ -107,3 +109,7 @@ code $env:DOTFILES\powershell\Microsoft.PowerShell_profile.ps1
 ## Ferramentas incluídas
 
 Lista completa de comandos, aliases e atalhos em [docs/cheatsheet.md](docs/cheatsheet.md).
+
+---
+
+**Nota sobre autenticação:** o Git Credential Manager cobre HTTPS + PAT via navegador. Se preferir SSH, gere a chave (`ssh-keygen -t ed25519`), adicione a pública em GitHub → Settings → SSH keys, e clone com `git@github.com:SEU_USER/dotfiles.git`.
