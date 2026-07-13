@@ -1,9 +1,9 @@
 # =============================================================================
 # install.ps1
-# Fase 1: instala ferramentas de dev e configura o $PROFILE do PowerShell
-# apontando pro profile versionado neste repo.
+# Fase 1: instala ferramentas de dev e configura o PowerShell + git
+# pra usar este repo como fonte da verdade.
 #
-# Pre-requisitos: bootstrap.ps1 rodado antes (Git, PS7, OMP, VS Code, gh).
+# Pre-requisitos: bootstrap.ps1 rodado antes (Git, PS7, OMP, VS Code).
 # Execute a partir do PowerShell 7 (pwsh), da raiz do repo.
 #
 # Uso:
@@ -12,9 +12,7 @@
 #
 # Idempotente: pode rodar varias vezes sem quebrar nada.
 #
-# Portabilidade: detecta seu proprio path via $PSScriptRoot, entao funciona
-# independente de onde o repo foi clonado (C:, D:, dentro ou fora de Documents,
-# etc). Salva o path como $env:DOTFILES pra referencia global.
+# Portabilidade: detecta seu proprio path via $PSScriptRoot.
 # =============================================================================
 
 function Write-Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
@@ -32,6 +30,8 @@ if (-not $dotfilesRoot) {
 }
 
 $profileSource = Join-Path $dotfilesRoot 'powershell\Microsoft.PowerShell_profile.ps1'
+$gitconfigSource = Join-Path $dotfilesRoot 'git\.gitconfig'
+
 if (-not (Test-Path $profileSource)) {
     Write-Err "Profile nao encontrado em: $profileSource"
     Write-Err "Voce esta na raiz do repo dotfiles?"
@@ -95,18 +95,34 @@ foreach ($mod in $psModules) {
     }
 }
 
-# ---------- Configura git com delta ----------
-Write-Step "Configurando delta como pager do git"
-if (Get-Command delta -ErrorAction SilentlyContinue) {
-    git config --global core.pager "delta"
-    git config --global interactive.diffFilter "delta --color-only"
-    git config --global delta.navigate true
-    git config --global delta.line-numbers true
-    git config --global delta.syntax-theme "Monokai Extended"
-    git config --global merge.conflictStyle "zdiff3"
-    Write-Ok "delta configurado no .gitconfig global"
+# ---------- Configura git: [include] apontando pro .gitconfig do repo ----------
+Write-Step "Configurando .gitconfig global (include do repo)"
+if (Test-Path $gitconfigSource) {
+    # Git aceita forward slashes em qualquer plataforma — mais seguro que backslash
+    $gitconfigSourcePosix = $gitconfigSource.Replace('\', '/')
+
+    # Remove include anterior apontando pra outro dotfiles/git/.gitconfig
+    # (se voce moveu o repo, o path antigo fica orfao — limpa)
+    $currentIncludes = git config --global --get-all include.path 2>$null
+    if ($currentIncludes) {
+        foreach ($inc in $currentIncludes) {
+            if ($inc -match 'dotfiles/git/\.gitconfig$' -and $inc -ne $gitconfigSourcePosix) {
+                git config --global --unset-all include.path $inc 2>$null | Out-Null
+                Write-Skip "Removido include obsoleto: $inc"
+            }
+        }
+    }
+
+    # Adiciona o include atual (idempotente: git nao duplica se ja existir igual)
+    $alreadyIncluded = git config --global --get-all include.path 2>$null | Where-Object { $_ -eq $gitconfigSourcePosix }
+    if ($alreadyIncluded) {
+        Write-Skip "include ja aponta pra $gitconfigSourcePosix"
+    } else {
+        git config --global --add include.path $gitconfigSourcePosix
+        Write-Ok "~/.gitconfig agora inclui $gitconfigSourcePosix"
+    }
 } else {
-    Write-Warn "delta nao encontrado no PATH desta sessao. Reabra o terminal e configure depois."
+    Write-Warn "$gitconfigSource nao encontrado — pulando include"
 }
 
 # ---------- $env:DOTFILES permanente ----------
@@ -122,10 +138,8 @@ if (-not (Test-Path $profileDir)) {
     New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
 }
 
-$redirectMarker = 'Dotfiles redirect'
 $existing = if (Test-Path $PROFILE) { Get-Content $PROFILE -Raw -ErrorAction SilentlyContinue } else { "" }
 
-# Se o profile atual ja aponta pra ESTE repo especifico, pula
 if ($existing -match [regex]::Escape($profileSource)) {
     Write-Skip "`$PROFILE ja aponta para este repo"
 } else {
@@ -137,13 +151,29 @@ if ($existing -match [regex]::Escape($profileSource)) {
     }
 
     $redirectContent = @"
-# $redirectMarker (gerado por install.ps1)
+# Dotfiles redirect (gerado por install.ps1)
 # Para editar o profile de verdade:
 #   code `$env:DOTFILES\powershell\Microsoft.PowerShell_profile.ps1
 . "$profileSource"
 "@
     Set-Content -Path $PROFILE -Value $redirectContent -NoNewline
     Write-Ok "`$PROFILE agora carrega: $profileSource"
+}
+
+# ---------- Verifica user.name e user.email ----------
+Write-Step "Verificando identidade do git (user.name / user.email)"
+$userName = git config --global user.name 2>$null
+$userEmail = git config --global user.email 2>$null
+
+if ($userName -and $userEmail) {
+    Write-Ok "user.name = $userName"
+    Write-Ok "user.email = $userEmail"
+} else {
+    Write-Warn "user.name ou user.email nao configurados globalmente."
+    Write-Warn "Configure agora com:"
+    Write-Warn "  git config --global user.name  `"Seu Nome`""
+    Write-Warn "  git config --global user.email `"voce@exemplo.com`""
+    Write-Warn "(Isso resolve o `CONFIG NOT FOUND` que aparece no prompt do Oh My Posh)"
 }
 
 # ---------- Final ----------
@@ -154,10 +184,12 @@ Write-Host "=============================================================" -Fore
 Write-Host ""
 Write-Host " Proximos passos:" -ForegroundColor Cyan
 Write-Host "   1. Feche e reabra o PowerShell 7"
-Write-Host "   2. Teste: gst, ll, Ctrl+R, z <pasta>"
+Write-Host "   2. Teste alias do git:      git st, git fa, git lg"
+Write-Host "   3. Teste alias do shell:    gst, gco, ll, Ctrl+R, z <pasta>"
 Write-Host ""
 Write-Host " Referencias:" -ForegroundColor Cyan
 Write-Host "   Repo:              $dotfilesRoot"
 Write-Host "   Variavel:          `$env:DOTFILES = `"$dotfilesRoot`""
 Write-Host "   Editar profile:    code `$env:DOTFILES\powershell\Microsoft.PowerShell_profile.ps1"
+Write-Host "   Editar gitconfig:  code `$env:DOTFILES\git\.gitconfig"
 Write-Host ""

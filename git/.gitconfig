@@ -1,0 +1,71 @@
+# Este arquivo e versionado no repo dotfiles.
+# E incluido pelo ~/.gitconfig global via [include] path (setado pelo install.ps1).
+#
+# Coloque aqui APENAS configs compartilhaveis entre maquinas.
+# NAO coloque [user] name/email aqui — isso e pessoal e fica no ~/.gitconfig global.
+
+[alias]
+    # Status
+    st = status
+    s = status --short --branch
+
+    # Add
+    a = add
+    aa = add --all
+
+    # Commit
+    ci = commit
+    cm = commit -m
+    cam = commit -am
+    amend = commit --amend --no-edit
+
+    # Checkout / branches
+    co = checkout
+    cb = checkout -b
+    br = branch
+    bra = branch -a
+    brd = branch -d
+
+    # Diff
+    df = diff
+    dfs = diff --staged
+
+    # Log
+    lg = log --oneline --graph --decorate --all
+    last = log -1 HEAD
+
+    # Fetch / pull / push
+    f = fetch
+    fa = fetch --all --prune
+    p = pull
+    pf = push --force-with-lease
+
+    # Reset / stash
+    unstage = reset HEAD --
+    undo = reset --soft HEAD~1
+    sta = stash
+    stp = stash pop
+
+[core]
+    # Pager com syntax highlighting (delta)
+    pager = delta
+
+    # Windows: manter line endings consistentes
+    autocrlf = true
+
+[interactive]
+    diffFilter = delta --color-only
+
+[delta]
+    navigate = true
+    line-numbers = true
+    syntax-theme = Monokai Extended
+
+[merge]
+    conflictStyle = zdiff3
+
+[init]
+    defaultBranch = main
+
+[pull]
+    rebase = false
