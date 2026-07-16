@@ -11,12 +11,12 @@ Import-Module -Name Terminal-Icons
 function profile { code "$env:DOTFILES\powershell\Microsoft.PowerShell_profile.ps1" }
 
 # Navegacao rapida
-function ws { Set-Location 'D:\workspace' }
+function ws { Set-Location 'C:\Users\thiag\workspace' }
 
 # Versao com argumento — entra na pasta dentro do workspace
 function cdws {
     param([string]$pasta)
-    Set-Location (Join-Path 'D:\workspace' $pasta)
+    Set-Location (Join-Path 'C:\Users\thiag\workspace' $pasta)
 }
 # uso: cdws eslint-plugin-a11y-essentials
 
@@ -75,3 +75,41 @@ function git-cleanup {
 function which { param($cmd) (Get-Command $cmd -ErrorAction SilentlyContinue).Source }
 function mkcd  { param($dir) New-Item -ItemType Directory -Path $dir -Force | Out-Null; Set-Location $dir }
 # ===== END dev-setup =====
+
+# ===== BEGIN nvm-node-yarn (manual - nao mexer no bloco acima) =====
+# Adicionado em 2026-07-16
+
+# Troca versao do Node + reativa o Yarn via Corepack numa unica chamada
+# (necessario pq cada versao instalada pelo nvm-windows eh isolada:
+# trocar de versao "esquece" o corepack ate reativar)
+function nvmu {
+    param([Parameter(Mandatory)][string]$Version)
+    nvm use $Version
+    corepack enable | Out-Null
+}
+
+function nvmls { nvm list }
+
+# Auto-detecta .nvmrc ao entrar numa pasta e troca a versao do Node sozinho
+$global:__lastNvmrcPath = $null
+function Invoke-NvmrcCheck {
+    if ($PWD.Path -eq $global:__lastNvmrcPath) { return }
+    $global:__lastNvmrcPath = $PWD.Path
+
+    if (Test-Path .nvmrc) {
+        $wanted = (Get-Content .nvmrc -Raw).Trim().TrimStart('v')
+        $current = (nvm current) -replace 'v', ''
+        if ($current -ne $wanted) {
+            Write-Host "→ .nvmrc detectado (v$wanted), trocando versao do Node..." -ForegroundColor DarkGray
+            nvmu $wanted
+        }
+    }
+}
+
+# Encadeia no prompt ja definido pelo oh-my-posh (nao sobrescreve, so complementa)
+$existingPrompt = $function:prompt
+function prompt {
+    Invoke-NvmrcCheck
+    & $existingPrompt
+}
+# ===== END nvm-node-yarn =====

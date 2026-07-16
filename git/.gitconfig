@@ -16,12 +16,12 @@
     # Commit
     ci = commit
     cm = commit -m
-    cam = commit -am
-    amend = commit --amend --no-edit
+    cma = commit --amend
+    can = commit --amend --no-edit
 
     # Checkout / branches
     co = checkout
-    cb = checkout -b
+    cob = checkout -b
     br = branch
     bra = branch -a
     brd = branch -d
@@ -39,6 +39,7 @@
     fa = fetch --all --prune
     p = pull
     pf = push --force-with-lease
+    prp = pull --rebase --prune
 
     # Reset / stash
     unstage = reset HEAD --
