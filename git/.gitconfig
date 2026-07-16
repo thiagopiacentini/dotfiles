@@ -1,8 +1,8 @@
-# Este arquivo e versionado no repo dotfiles.
-# E incluido pelo ~/.gitconfig global via [include] path (setado pelo install.ps1).
+# This file is versioned in the dotfiles repo.
+# It is included by the global ~/.gitconfig via [include] path (set by install.ps1).
 #
-# Coloque aqui APENAS configs compartilhaveis entre maquinas.
-# NAO coloque [user] name/email aqui — isso e pessoal e fica no ~/.gitconfig global.
+# Put ONLY shared configs here.
+# Do NOT put [user] name/email here — that is personal and stays in the global ~/.gitconfig.
 
 [alias]
     # Status

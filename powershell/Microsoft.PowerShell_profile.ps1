@@ -2,25 +2,25 @@ oh-my-posh init pwsh --config "$env:POSH_THEMES_PATH/atomic.omp.json" | Invoke-E
 Import-Module -Name Terminal-Icons
 
 
-# ===== BEGIN dev-setup (gerenciado - edite com cuidado) =====
-# Gerado em 2026-06-21 22:05
-# Para remover: apague tudo entre BEGIN e END.
+# ===== BEGIN dev-setup (managed — edit with care) =====
+# Generated on 2026-06-21 22:05
+# To remove: delete everything between BEGIN and END.
 
-# Meus atalhos
-# Atalho pro profile
+# My shortcuts
+# Shortcut to the profile
 function profile { code "$env:DOTFILES\powershell\Microsoft.PowerShell_profile.ps1" }
 
-# Navegacao rapida
+# Quick navigation
 function ws { Set-Location 'C:\Users\thiag\workspace' }
 
-# Versao com argumento — entra na pasta dentro do workspace
+# Version with an argument — enter the folder inside the workspace
 function cdws {
-    param([string]$pasta)
-    Set-Location (Join-Path 'C:\Users\thiag\workspace' $pasta)
+    param([string]$folder)
+    Set-Location (Join-Path 'C:\Users\thiag\workspace' $folder)
 }
-# uso: cdws eslint-plugin-a11y-essentials
+# usage: cdws eslint-plugin-a11y-essentials
 
-# --- PSReadLine: melhor autocomplete e historico ---
+# --- PSReadLine: better autocomplete and history ---
 Set-PSReadLineOption -PredictionSource HistoryAndPlugin
 Set-PSReadLineOption -PredictionViewStyle ListView
 Set-PSReadLineOption -EditMode Windows
@@ -28,41 +28,41 @@ Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
 Set-PSReadLineKeyHandler -Key UpArrow -Function HistorySearchBackward
 Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
 
-# --- PSFzf: Ctrl+R = busca fuzzy no historico, Ctrl+T = busca arquivos ---
+# --- PSFzf: Ctrl+R = fuzzy search in history, Ctrl+T = find files ---
 if (Get-Module -ListAvailable -Name PSFzf) {
     Import-Module PSFzf
     Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
 }
 
-# --- git-aliases: gco, gst, gp, gl, gaa, gcm, gcb, etc (estilo oh-my-zsh) ---
+# --- git-aliases: gco, gst, gp, gl, gaa, gcm, gcb, etc. (oh-my-zsh style) ---
 if (Get-Module -ListAvailable -Name git-aliases) {
     Import-Module git-aliases -DisableNameChecking
 }
 
-# Tab completion para git, docker, kubectl, helm, aws, az, gcloud, terraform, etc
+# Tab completion for git, docker, kubectl, helm, aws, az, gcloud, terraform, etc.
 if (Get-Module -ListAvailable -Name posh-git) {
     Import-Module posh-git
 }
 
-# --- zoxide: 'z <parte-do-nome>' pula pro diretorio que voce mais usa ---
+# --- zoxide: 'z <part-of-name>' jumps to the directory you use most ---
 if (Get-Command zoxide -ErrorAction SilentlyContinue) {
     Invoke-Expression (& { (zoxide init powershell | Out-String) })
 }
 
-# --- eza: ls moderno com cores e icones ---
+# --- eza: modern ls with colors and icons ---
 if (Get-Command eza -ErrorAction SilentlyContinue) {
     function ll { eza -la --icons --git --group-directories-first @args }
     function lt { eza --tree --icons --level=2 --git-ignore @args }
     function ls { eza --icons --group-directories-first @args }
 }
 
-# --- Funcoes git customizadas (complementam o git-aliases) ---
+# --- Git custom functions (complement the git-aliases) ---
 function glog  { git log --oneline --graph --decorate --all }
 function gwip  { git add -A; git commit -m "wip" --no-verify }
 function gundo { git reset --soft HEAD~1 }
 function gnuke { git clean -fd; git reset --hard }
 
-# remove branches locais que nao existem mais no remoto
+# remove local branches that no longer exist on the remote
 function git-cleanup {
     git fetch -p
     git branch -vv | Select-String ': gone\]' | ForEach-Object {
@@ -71,17 +71,17 @@ function git-cleanup {
     }
 }
 
-# --- Atalhos extras ---
+# --- Extra shortcuts ---
 function which { param($cmd) (Get-Command $cmd -ErrorAction SilentlyContinue).Source }
 function mkcd  { param($dir) New-Item -ItemType Directory -Path $dir -Force | Out-Null; Set-Location $dir }
 # ===== END dev-setup =====
 
-# ===== BEGIN nvm-node-yarn (manual - nao mexer no bloco acima) =====
-# Adicionado em 2026-07-16
+# ===== BEGIN nvm-node-yarn (manual — do not touch the block above) =====
+# Added on 2026-07-16
 
-# Troca versao do Node + reativa o Yarn via Corepack numa unica chamada
-# (necessario pq cada versao instalada pelo nvm-windows eh isolada:
-# trocar de versao "esquece" o corepack ate reativar)
+# Switch the Node version + reactivate Yarn via Corepack in a single call
+# (necessary because each version installed by nvm-windows is isolated:
+# switching versions "forgets" corepack until it is reactivated)
 function nvmu {
     param([Parameter(Mandatory)][string]$Version)
     nvm use $Version
@@ -90,7 +90,7 @@ function nvmu {
 
 function nvmls { nvm list }
 
-# Auto-detecta .nvmrc ao entrar numa pasta e troca a versao do Node sozinho
+# Auto-detect .nvmrc when entering a folder and switch the Node version automatically
 $global:__lastNvmrcPath = $null
 function Invoke-NvmrcCheck {
     if ($PWD.Path -eq $global:__lastNvmrcPath) { return }
@@ -100,13 +100,13 @@ function Invoke-NvmrcCheck {
         $wanted = (Get-Content .nvmrc -Raw).Trim().TrimStart('v')
         $current = (nvm current) -replace 'v', ''
         if ($current -ne $wanted) {
-            Write-Host "→ .nvmrc detectado (v$wanted), trocando versao do Node..." -ForegroundColor DarkGray
+            Write-Host "→ .nvmrc detected (v$wanted), switching Node version..." -ForegroundColor DarkGray
             nvmu $wanted
         }
     }
 }
 
-# Encadeia no prompt ja definido pelo oh-my-posh (nao sobrescreve, so complementa)
+# Chain into the prompt already defined by oh-my-posh (do not overwrite it, only complement it)
 $existingPrompt = $function:prompt
 function prompt {
     Invoke-NvmrcCheck

@@ -1,18 +1,18 @@
 # =============================================================================
 # install.ps1
-# Fase 1: instala ferramentas de dev e configura o PowerShell + git
-# pra usar este repo como fonte da verdade.
+# Phase 1: installs dev tools and configures PowerShell + git
+# to use this repo as the source of truth.
 #
-# Pre-requisitos: bootstrap.ps1 rodado antes (Git, PS7, OMP, VS Code).
-# Execute a partir do PowerShell 7 (pwsh), da raiz do repo.
+# Prerequisites: bootstrap.ps1 must be run first (Git, PS7, OMP, VS Code).
+# Run from PowerShell 7 (pwsh) at the repo root.
 #
-# Uso:
+# Usage:
 #   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 #   .\install.ps1
 #
-# Idempotente: pode rodar varias vezes sem quebrar nada.
+# Idempotent: can be run multiple times without breaking anything.
 #
-# Portabilidade: detecta seu proprio path via $PSScriptRoot.
+# Portability: detects its own path via $PSScriptRoot.
 # =============================================================================
 
 function Write-Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
@@ -21,11 +21,11 @@ function Write-Skip($msg) { Write-Host "    --: $msg" -ForegroundColor DarkGray 
 function Write-Warn($msg) { Write-Host "    !!: $msg" -ForegroundColor Yellow }
 function Write-Err($msg)  { Write-Host "    XX: $msg" -ForegroundColor Red }
 
-# ---------- Detecta path do repo ----------
+# ---------- Detect repo path ----------
 $dotfilesRoot = $PSScriptRoot
 if (-not $dotfilesRoot) {
-    Write-Err "Nao consegui detectar o path do script."
-    Write-Err "Rode via caminho completo ou entre na pasta primeiro."
+    Write-Err "I could not detect the script path."
+    Write-Err "Run it via its full path or enter the folder first."
     exit 1
 }
 
@@ -33,21 +33,21 @@ $profileSource = Join-Path $dotfilesRoot 'powershell\Microsoft.PowerShell_profil
 $gitconfigSource = Join-Path $dotfilesRoot 'git\.gitconfig'
 
 if (-not (Test-Path $profileSource)) {
-    Write-Err "Profile nao encontrado em: $profileSource"
-    Write-Err "Voce esta na raiz do repo dotfiles?"
+    Write-Err "Profile not found at: $profileSource"
+    Write-Err "Are you at the dotfiles repo root?"
     exit 1
 }
-Write-Step "Repo detectado em: $dotfilesRoot"
+Write-Step "Repo detected at: $dotfilesRoot"
 
 # ---------- winget ----------
-Write-Step "Verificando winget"
+Write-Step "Checking winget"
 if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-    Write-Err "winget nao encontrado. Rode o bootstrap.ps1 primeiro."
+    Write-Err "winget not found. Run bootstrap.ps1 first."
     exit 1
 }
-Write-Ok "winget disponivel"
+Write-Ok "winget available"
 
-# ---------- Ferramentas via winget ----------
+# ---------- Tools via winget ----------
 $wingetPackages = @(
     @{ Id = 'junegunn.fzf';              Nome = 'fzf' }
     @{ Id = 'ajeetdsouza.zoxide';        Nome = 'zoxide' }
@@ -58,81 +58,81 @@ $wingetPackages = @(
     @{ Id = 'JesseDuffield.lazygit';     Nome = 'lazygit' }
 )
 
-Write-Step "Instalando ferramentas (winget)"
+Write-Step "Installing tools (winget)"
 foreach ($pkg in $wingetPackages) {
     $installed = winget list --id $pkg.Id -e 2>$null | Select-String $pkg.Id
     if ($installed) {
-        Write-Skip "$($pkg.Nome) ja instalado"
+        Write-Skip "$($pkg.Nome) already installed"
         continue
     }
-    Write-Host "    instalando $($pkg.Nome)..."
+    Write-Host "    installing $($pkg.Nome)..."
     winget install --id $pkg.Id -e --accept-source-agreements --accept-package-agreements --silent | Out-Null
     if ($LASTEXITCODE -eq 0) {
-        Write-Ok "$($pkg.Nome) instalado"
+        Write-Ok "$($pkg.Nome) installed"
     } else {
-        Write-Warn "$($pkg.Nome) retornou codigo $LASTEXITCODE"
+        Write-Warn "$($pkg.Nome) returned code $LASTEXITCODE"
     }
 }
 
-# Atualiza PATH da sessao
+# Update PATH for this session
 $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" +
             [Environment]::GetEnvironmentVariable("Path", "User")
 
-# ---------- Modulos PowerShell ----------
+# ---------- PowerShell modules ----------
 $psModules = @('PSFzf', 'git-aliases', 'posh-git', 'Terminal-Icons')
 
-Write-Step "Instalando modulos PowerShell"
+Write-Step "Installing PowerShell modules"
 foreach ($mod in $psModules) {
     if (Get-Module -ListAvailable -Name $mod) {
-        Write-Skip "$mod ja instalado"
+        Write-Skip "$mod already installed"
         continue
     }
     try {
         Install-Module -Name $mod -Scope CurrentUser -Force -AllowClobber -ErrorAction Stop
-        Write-Ok "$mod instalado"
+        Write-Ok "$mod installed"
     } catch {
-        Write-Err "$mod falhou: $($_.Exception.Message)"
+        Write-Err "$mod failed: $($_.Exception.Message)"
     }
 }
 
-# ---------- Configura git: [include] apontando pro .gitconfig do repo ----------
-Write-Step "Configurando .gitconfig global (include do repo)"
+# ---------- Configure git: [include] pointing to the repo .gitconfig ----------
+Write-Step "Configuring the global .gitconfig (repo include)"
 if (Test-Path $gitconfigSource) {
-    # Git aceita forward slashes em qualquer plataforma — mais seguro que backslash
-    $gitconfigSourcePosix = $gitconfigSource.Replace('\', '/')
+    # Git accepts forward slashes on any platform — safer than backslashes
+    $gitconfigSourcePosix = $gitconfigSource.Replace('\\', '/')
 
-    # Remove include anterior apontando pra outro dotfiles/git/.gitconfig
-    # (se voce moveu o repo, o path antigo fica orfao — limpa)
+    # Remove an old include pointing to another dotfiles/git/.gitconfig
+    # (if you moved the repo, the old path becomes orphaned — clear it)
     $currentIncludes = git config --global --get-all include.path 2>$null
     if ($currentIncludes) {
         foreach ($inc in $currentIncludes) {
             if ($inc -match 'dotfiles/git/\.gitconfig$' -and $inc -ne $gitconfigSourcePosix) {
                 git config --global --unset-all include.path $inc 2>$null | Out-Null
-                Write-Skip "Removido include obsoleto: $inc"
+                Write-Skip "Removed obsolete include: $inc"
             }
         }
     }
 
-    # Adiciona o include atual (idempotente: git nao duplica se ja existir igual)
+    # Add the current include (idempotent: git will not duplicate it if it already exists)
     $alreadyIncluded = git config --global --get-all include.path 2>$null | Where-Object { $_ -eq $gitconfigSourcePosix }
     if ($alreadyIncluded) {
-        Write-Skip "include ja aponta pra $gitconfigSourcePosix"
+        Write-Skip "include already points to $gitconfigSourcePosix"
     } else {
         git config --global --add include.path $gitconfigSourcePosix
-        Write-Ok "~/.gitconfig agora inclui $gitconfigSourcePosix"
+        Write-Ok "~/.gitconfig now includes $gitconfigSourcePosix"
     }
 } else {
-    Write-Warn "$gitconfigSource nao encontrado — pulando include"
+    Write-Warn "$gitconfigSource not found — skipping include"
 }
 
-# ---------- $env:DOTFILES permanente ----------
-Write-Step "Definindo `$env:DOTFILES = $dotfilesRoot"
+# ---------- $env:DOTFILES permanently ----------
+Write-Step "Setting `$env:DOTFILES = $dotfilesRoot"
 [Environment]::SetEnvironmentVariable("DOTFILES", $dotfilesRoot, "User")
 $env:DOTFILES = $dotfilesRoot
-Write-Ok "Variavel de ambiente `$env:DOTFILES persistida no perfil do usuario"
+Write-Ok "Environment variable `$env:DOTFILES persisted in the user profile"
 
-# ---------- $PROFILE como redirect ----------
-Write-Step "Configurando `$PROFILE"
+# ---------- $PROFILE as redirect ----------
+Write-Step "Configuring `$PROFILE"
 $profileDir = Split-Path $PROFILE -Parent
 if (-not (Test-Path $profileDir)) {
     New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
@@ -141,27 +141,27 @@ if (-not (Test-Path $profileDir)) {
 $existing = if (Test-Path $PROFILE) { Get-Content $PROFILE -Raw -ErrorAction SilentlyContinue } else { "" }
 
 if ($existing -match [regex]::Escape($profileSource)) {
-    Write-Skip "`$PROFILE ja aponta para este repo"
+    Write-Skip "`$PROFILE already points to this repo"
 } else {
     if (Test-Path $PROFILE) {
         $ts = Get-Date -Format "yyyyMMdd-HHmmss"
         $bak = "$PROFILE.bak-$ts"
         Copy-Item $PROFILE $bak
-        Write-Ok "Backup do `$PROFILE anterior: $bak"
+        Write-Ok "Backup of the previous `$PROFILE: $bak"
     }
 
     $redirectContent = @"
-# Dotfiles redirect (gerado por install.ps1)
-# Para editar o profile de verdade:
+# Dotfiles redirect (generated by install.ps1)
+# To edit the real profile:
 #   code `$env:DOTFILES\powershell\Microsoft.PowerShell_profile.ps1
 . "$profileSource"
 "@
     Set-Content -Path $PROFILE -Value $redirectContent -NoNewline
-    Write-Ok "`$PROFILE agora carrega: $profileSource"
+    Write-Ok "`$PROFILE now loads: $profileSource"
 }
 
-# ---------- Verifica user.name e user.email ----------
-Write-Step "Verificando identidade do git (user.name / user.email)"
+# ---------- Verify Git identity (user.name / user.email) ----------
+Write-Step "Checking Git identity (user.name / user.email)"
 $userName = git config --global user.name 2>$null
 $userEmail = git config --global user.email 2>$null
 
@@ -169,27 +169,27 @@ if ($userName -and $userEmail) {
     Write-Ok "user.name = $userName"
     Write-Ok "user.email = $userEmail"
 } else {
-    Write-Warn "user.name ou user.email nao configurados globalmente."
-    Write-Warn "Configure agora com:"
-    Write-Warn "  git config --global user.name  `"Seu Nome`""
-    Write-Warn "  git config --global user.email `"voce@exemplo.com`""
-    Write-Warn "(Isso resolve o `CONFIG NOT FOUND` que aparece no prompt do Oh My Posh)"
+    Write-Warn "user.name or user.email is not configured globally."
+    Write-Warn "Configure it now with:"
+    Write-Warn "  git config --global user.name  \"Your Name\""
+    Write-Warn "  git config --global user.email \"you@example.com\""
+    Write-Warn "(This resolves the `CONFIG NOT FOUND` message shown in the Oh My Posh prompt)"
 }
 
 # ---------- Final ----------
 Write-Host ""
 Write-Host "=============================================================" -ForegroundColor Green
-Write-Host " Instalacao concluida!" -ForegroundColor Green
+Write-Host " Installation completed!" -ForegroundColor Green
 Write-Host "=============================================================" -ForegroundColor Green
 Write-Host ""
-Write-Host " Proximos passos:" -ForegroundColor Cyan
-Write-Host "   1. Feche e reabra o PowerShell 7"
-Write-Host "   2. Teste alias do git:      git st, git fa, git lg"
-Write-Host "   3. Teste alias do shell:    gst, gco, ll, Ctrl+R, z <pasta>"
+Write-Host " Next steps:" -ForegroundColor Cyan
+Write-Host "   1. Close and reopen PowerShell 7"
+Write-Host "   2. Test the Git alias:      git st, git fa, git lg"
+Write-Host "   3. Test the shell alias:    gst, gco, ll, Ctrl+R, z <folder>"
 Write-Host ""
-Write-Host " Referencias:" -ForegroundColor Cyan
+Write-Host " References:" -ForegroundColor Cyan
 Write-Host "   Repo:              $dotfilesRoot"
-Write-Host "   Variavel:          `$env:DOTFILES = `"$dotfilesRoot`""
-Write-Host "   Editar profile:    code `$env:DOTFILES\powershell\Microsoft.PowerShell_profile.ps1"
-Write-Host "   Editar gitconfig:  code `$env:DOTFILES\git\.gitconfig"
+Write-Host "   Variable:          `$env:DOTFILES = `"$dotfilesRoot`""
+Write-Host "   Edit profile:      code `$env:DOTFILES\powershell\Microsoft.PowerShell_profile.ps1"
+Write-Host "   Edit gitconfig:    code `$dotfilesRoot\git\.gitconfig"
 Write-Host ""

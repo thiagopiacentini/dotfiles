@@ -1,48 +1,48 @@
 # Dev Setup — Cheatsheet
 
-Referência rápida de tudo instalado no setup do PowerShell.
+Quick reference for everything installed in the PowerShell setup (Windows).
 
 ---
 
-## Atalhos de teclado
+## Keyboard shortcuts
 
-| Tecla | O que faz |
+| Key | What it does |
 |---|---|
-| `Ctrl+R` | Busca fuzzy no histórico de comandos (fzf) |
-| `Ctrl+T` | Busca fuzzy de arquivos no diretório atual |
-| `Ctrl+C` | Cancela busca / comando |
-| `Tab` | Menu de autocompletar (cicla entre opções) |
-| `↑` / `↓` | Busca no histórico filtrando pelo que já foi digitado |
-| `→` | Aceita a sugestão inline cinza |
+| `Ctrl+R` | Fuzzy search in command history (fzf) |
+| `Ctrl+T` | Fuzzy file search in the current directory |
+| `Ctrl+C` | Cancel search / command |
+| `Tab` | Autocomplete menu (cycles through options) |
+| `↑` / `↓` | Search history while filtering what you already typed |
+| `→` | Accept the gray inline suggestion |
 
-**Dica fzf:** dentro do Ctrl+R, digita pedaços de qualquer parte do comando (ex: `eslint a11y`) — não precisa ser sequencial.
+**fzf tip:** inside Ctrl+R, type fragments from any part of the command (for example `eslint a11y`) — no sequential order is required.
 
 ---
 
-## Navegação — zoxide (`z`)
+## Navigation — zoxide (`z`)
 
-Substitui o `cd`. Aprende seus diretórios mais usados.
+Replaces `cd`. Learns your most-used directories.
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `z eslint` | Pula pro diretório que você mais usou contendo "eslint" |
-| `z a11y essen` | Combina termos pra desambiguar |
-| `z -` | Volta pro diretório anterior |
-| `zi` | Abre seletor fuzzy interativo entre seus diretórios |
-| `cd <pasta>` | `cd` normal ainda funciona (zoxide aprende a partir do uso) |
+| `z eslint` | Jumps to the directory you use most that contains "eslint" |
+| `z a11y essen` | Combines terms to disambiguate |
+| `z -` | Returns to the previous directory |
+| `zi` | Opens an interactive fuzzy selector between your directories |
+| `cd <folder>` | Normal `cd` still works (zoxide learns from usage) |
 
-**Importante:** zoxide só "aprende" um diretório depois que você entrou nele pelo menos uma vez via `cd`.
+**Important:** zoxide only "learns" a directory after you have entered it at least once via `cd`.
 
 ---
 
-## Git — aliases do módulo `git-aliases`
+## Git — aliases from the `git-aliases` module
 
-| Alias | Equivale a |
+| Alias | Equivalent to |
 |---|---|
 | `g` | `git` |
 | `gst` | `git status` |
 | `gco <branch>` | `git checkout <branch>` |
-| `gcb <branch>` | `git checkout -b <branch>` (cria e troca) |
+| `gcb <branch>` | `git checkout -b <branch>` (creates and switches) |
 | `gaa` | `git add --all` |
 | `ga <file>` | `git add <file>` |
 | `gcm "msg"` | `git commit -m "msg"` |
@@ -64,109 +64,109 @@ Substitui o `cd`. Aprende seus diretórios mais usados.
 | `gstp` | `git stash pop` |
 | `gcp` | `git cherry-pick` |
 
-Lista completa: <https://github.com/gluons/powershell-git-aliases>
+Full list: <https://github.com/gluons/powershell-git-aliases>
 
 ---
 
-## Git — funções customizadas (no profile)
+## Git — custom functions (in the profile)
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `glog` | Log gráfico, uma linha por commit, todas as branches |
-| `gwip` | Commit rápido de tudo com mensagem "wip" (sem hooks) |
-| `gundo` | Desfaz o último commit, mantendo as mudanças staged |
-| `gnuke` | **Cuidado:** descarta tudo (untracked + modificações) |
+| `glog` | Graph log, one line per commit, all branches |
+| `gwip` | Quick commit of everything with the message "wip" (without hooks) |
+| `gundo` | Undo the last commit while keeping changes staged |
+| `gnuke` | **Caution:** discard everything (untracked files + changes) |
 
 ---
 
-## Listagem — eza
+## Listing — eza
 
-Substitui `ls` / `dir`.
+Replaces `ls` / `dir`.
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `ls` | Listagem básica com ícones |
-| `ll` | Listagem detalhada (tamanho, data, permissões, status git) |
-| `lt` | Árvore de 2 níveis, respeitando `.gitignore` |
-| `eza --tree --level=3 src` | Árvore só da pasta `src`, 3 níveis |
-| `eza -la --sort=modified` | Ordenado por data de modificação |
+| `ls` | Basic listing with icons |
+| `ll` | Detailed listing (size, date, permissions, git status) |
+| `lt` | 2-level tree, respecting `.gitignore` |
+| `eza --tree --level=3 src` | Tree for the `src` folder only, 3 levels |
+| `eza -la --sort=modified` | Sorted by modification date |
 
 ---
 
-## Visualização de arquivos — bat
+## File viewing — bat
 
-Substitui `cat` com syntax highlighting + paginação.
+Replaces `cat` with syntax highlighting and pagination.
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `bat package.json` | Mostra com cores e número de linha |
-| `bat -p arquivo.js` | Modo "plain" (sem decoração) — bom pra pipe |
-| `bat --list-themes` | Lista temas disponíveis |
-| `bat -l json texto.txt` | Força destacar como JSON |
+| `bat package.json` | Show with colors and line numbers |
+| `bat -p file.js` | Plain mode (no decoration) — good for piping |
+| `bat --list-themes` | List available themes |
+| `bat -l json file.txt` | Force highlighting as JSON |
 
 ---
 
-## Busca — ripgrep (`rg`)
+## Search — ripgrep (`rg`)
 
-Substitui `grep` / `Select-String`. Muito rápido em monorepos.
+Replaces `grep` / `Select-String`. Very fast in monorepos.
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `rg "useState"` | Busca "useState" em todos os arquivos (recursivo) |
-| `rg "aria-" -t tsx` | Busca só em arquivos `.tsx` |
+| `rg "useState"` | Search for "useState" in all files (recursively) |
+| `rg "aria-" -t tsx` | Search only in `.tsx` files |
 | `rg -i "todo"` | Case-insensitive |
-| `rg -l "import React"` | Lista só os nomes dos arquivos |
-| `rg "x" --json` | Saída JSON pra processar com script |
-| `rg "x" -A 3 -B 2` | Mostra 3 linhas depois e 2 antes do match |
+| `rg -l "import React"` | List only file names |
+| `rg "x" --json` | JSON output for processing with a script |
+| `rg "x" -A 3 -B 2` | Show 3 lines after and 2 before the match |
 
-Respeita `.gitignore` por padrão.
+Respects `.gitignore` by default.
 
 ---
 
 ## Git visual — lazygit
 
-TUI completa de git. Roda só `lazygit` na raiz do repo.
+A full Git TUI. Run `lazygit` from the repository root.
 
-Dentro do lazygit, principais teclas:
+Inside lazygit, the main keys:
 
-| Tecla | O que faz |
+| Key | What it does |
 |---|---|
-| `Tab` | Alterna entre painéis (status, branches, commits, stash) |
-| `Space` | Stage / unstage arquivo ou hunk |
+| `Tab` | Switch between panels (status, branches, commits, stash) |
+| `Space` | Stage / unstage a file or hunk |
 | `c` | Commit |
 | `P` | Push |
 | `p` | Pull |
 | `b` | Branches |
 | `s` | Stash |
-| `?` | Ajuda contextual |
-| `q` | Sair |
+| `?` | Contextual help |
+| `q` | Quit |
 
-Ótimo pra rebase interativo, resolver conflitos, stage parcial.
+Great for interactive rebase, conflict resolution, and partial staging.
 
 ---
 
 ## GitHub CLI — `gh`
 
-Tudo do GitHub no terminal.
+Everything GitHub in the terminal.
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `gh auth login` | Login (rode uma vez na vida) |
-| `gh repo clone owner/repo` | Clona repo |
-| `gh repo view --web` | Abre o repo atual no navegador |
-| `gh pr create` | Cria PR a partir da branch atual |
-| `gh pr list` | Lista PRs do repo |
-| `gh pr view 42` | Detalhes do PR #42 |
-| `gh pr checkout 42` | Faz checkout do PR #42 localmente |
-| `gh issue list --assignee @me` | Suas issues atribuídas |
-| `gh run list` | Status das últimas runs do Actions |
-| `gh run watch` | Acompanha em tempo real a run mais recente |
+| `gh auth login` | Log in (run once for life) |
+| `gh repo clone owner/repo` | Clone a repo |
+| `gh repo view --web` | Open the current repo in the browser |
+| `gh pr create` | Create a PR from the current branch |
+| `gh pr list` | List PRs for the repo |
+| `gh pr view 42` | Show details for PR #42 |
+| `gh pr checkout 42` | Check out PR #42 locally |
+| `gh issue list --assignee @me` | Your assigned issues |
+| `gh run list` | Status of the latest Actions runs |
+| `gh run watch` | Follow the most recent run in real time |
 
 ---
 
-## Git diff turbinado — delta
+## Enhanced Git diff — delta
 
-Já configurado no seu `.gitconfig` global. Não precisa rodar nada — só usar:
+Already configured in your global `.gitconfig`. No need to run anything — just use it:
 
 ```powershell
 git diff
@@ -174,32 +174,32 @@ git show HEAD
 git log -p
 ```
 
-Tudo sai com syntax highlighting, navegação por hunks (`n` / `N` dentro do pager), números de linha lado a lado.
+Everything comes out with syntax highlighting, hunk navigation (`n` / `N` inside the pager), and line numbers side by side.
 
 ---
 
-## Utilitários no profile
+## Utilities in the profile
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `which <cmd>` | Mostra o caminho completo de um executável |
-| `mkcd <pasta>` | Cria a pasta e já entra nela |
+| `which <cmd>` | Show the full path of an executable |
+| `mkcd <folder>` | Create the folder and enter it |
 
 ---
 
-## Onde ver/editar o profile
+## Where to view/edit the profile
 
 ```powershell
-code $PROFILE             # abre no VS Code
-notepad $PROFILE          # abre no Notepad
-. $PROFILE                # recarrega sem reabrir o terminal
+code $PROFILE             # opens in VS Code
+notepad $PROFILE          # opens in Notepad
+. $PROFILE                # reloads without reopening the terminal
 ```
 
-O bloco gerenciado fica entre:
+The managed block is between:
 ```
 # ===== BEGIN dev-setup =====
 ...
 # ===== END dev-setup =====
 ```
 
-Tudo fora desse bloco é seu (Oh My Posh + Terminal-Icons hoje).
+Everything outside this block is yours (Oh My Posh + Terminal-Icons today).

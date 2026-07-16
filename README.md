@@ -1,56 +1,56 @@
 # dotfiles
 
-Configurações de ambiente de desenvolvimento para **Windows**.
+Development environment settings for **Windows**.
 
 ## Stack
 
-- **Shell:** PowerShell 7 + Oh My Posh (tema `atomic`) + Terminal-Icons
+- **Shell:** PowerShell 7 + Oh My Posh (theme `atomic`) + Terminal-Icons
 - **Editor:** VS Code
 - **Terminal:** Windows Terminal
-- **Fonte:** CaskaydiaCove Nerd Font
-- **Linguagens:** TypeScript, React, Angular, Sass
+- **Font:** CaskaydiaCove Nerd Font
+- **Languages:** TypeScript, React, Angular, Sass
 
-## Estrutura
+## Structure
 
 ```
 dotfiles/
-├── bootstrap.ps1                            # Fase 0: pré-requisitos do sistema
-├── install.ps1                              # Fase 1: ferramentas de dev + $PROFILE + gitconfig
+├── bootstrap.ps1                            # Phase 0: system prerequisites
+├── install.ps1                              # Phase 1: dev tools + $PROFILE + gitconfig
 ├── git/
-│   └── .gitconfig                           # aliases e configs git versionados
+│   └── .gitconfig                           # versioned git aliases and configs
 ├── powershell/
-│   └── Microsoft.PowerShell_profile.ps1     # profile carregado pelo pwsh
+│   └── Microsoft.PowerShell_profile.ps1     # profile loaded by pwsh
 ├── docs/
-│   └── cheatsheet.md                        # referência de comandos
+│   └── cheatsheet.md                        # command reference
 └── README.md
 ```
 
-## Instalação em máquina nova
+## Installation on a new machine
 
-### 1. Instalar Git e clonar
+### 1. Install Git and clone
 
-No **Windows PowerShell** padrão (o que já vem no Windows):
+In the default **Windows PowerShell** (the one that ships with Windows):
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
 ```
 
-O Git for Windows já vem com o **Git Bash** e o **Git Credential Manager** (GCM), que cuida da autenticação sem precisar de PAT manual.
+Git for Windows already includes **Git Bash** and the **Git Credential Manager** (GCM), which handles authentication without needing a manual PAT.
 
-Feche e reabra o PowerShell (pra o PATH atualizar) e clone:
+Close and reopen PowerShell so the PATH updates, then clone:
 
 ```powershell
-git clone https://github.com/SEU_USER/dotfiles.git C:\dev\dotfiles
+git clone https://github.com/YOUR_USER/dotfiles.git C:\dev\dotfiles
 ```
 
-Na primeira vez, o Git Credential Manager abre uma janela do navegador para autenticar no GitHub. As credenciais ficam salvas no Windows Credential Manager.
+The first time, Git Credential Manager opens a browser window to authenticate with GitHub. The credentials are saved in the Windows Credential Manager.
 
-O caminho pode ser qualquer um: `C:\dev\dotfiles`, `D:\projetos\dotfiles`, `$HOME\dotfiles`. Os scripts detectam o path automaticamente via `$PSScriptRoot`.
+The path can be anything: `C:\dev\dotfiles`, `D:\projects\dotfiles`, `$HOME\dotfiles`. The scripts detect the path automatically via `$PSScriptRoot`.
 
-### 2. Bootstrap — pré-requisitos do sistema
+### 2. Bootstrap — system prerequisites
 
-Ainda no Windows PowerShell:
+Still in Windows PowerShell:
 
 ```powershell
 cd C:\dev\dotfiles
@@ -58,23 +58,23 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\bootstrap.ps1
 ```
 
-Instala: Git, PowerShell 7, Windows Terminal, Oh My Posh (versão standalone, não MSIX), VS Code, CaskaydiaCove Nerd Font.
+Installs: Git, PowerShell 7, Windows Terminal, Oh My Posh (standalone version, not MSIX), VS Code, and the CaskaydiaCove Nerd Font.
 
-Idempotente — pula o que já existir.
+Idempotent — it skips what is already installed.
 
-### 3. Configurar a Nerd Font
+### 3. Configure the Nerd Font
 
 **Windows Terminal:** Settings → Defaults → Appearance → Font → `CaskaydiaCove Nerd Font`.
 
-**VS Code:** `Ctrl+Shift+P` → `Preferences: Open User Settings (JSON)` → adicionar:
+**VS Code:** `Ctrl+Shift+P` → `Preferences: Open User Settings (JSON)` → add:
 
 ```json
 "terminal.integrated.fontFamily": "'CaskaydiaCove Nerd Font', Consolas, monospace"
 ```
 
-### 4. Install — ferramentas de dev + configuração
+### 4. Install — dev tools and configuration
 
-Feche o Windows PowerShell e abra o **PowerShell 7** (`pwsh`):
+Close Windows PowerShell and open **PowerShell 7** (`pwsh`):
 
 ```powershell
 cd C:\dev\dotfiles
@@ -82,60 +82,60 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\install.ps1
 ```
 
-Isso faz:
+This does:
 
-1. Instala fzf, zoxide, bat, eza, delta, ripgrep, lazygit e os módulos PowerShell (PSFzf, git-aliases, posh-git, Terminal-Icons)
-2. Configura o `.gitconfig` global com `[include]` apontando pro `git/.gitconfig` deste repo (aliases, delta, etc)
-3. Escreve o `$PROFILE` como redirect apontando pro profile deste repo
-4. Define `$env:DOTFILES` como variável de ambiente permanente
+1. Installs fzf, zoxide, bat, eza, delta, ripgrep, lazygit, and the PowerShell modules (PSFzf, git-aliases, posh-git, Terminal-Icons)
+2. Configures the global `.gitconfig` with an `[include]` pointing to the `git/.gitconfig` in this repo (aliases, delta, etc.)
+3. Writes `$PROFILE` as a redirect pointing to the profile in this repo
+4. Defines `$env:DOTFILES` as a permanent environment variable
 
-### 5. Configurar identidade do git
+### 5. Configure your Git identity
 
 ```powershell
-git config --global user.name "Seu Nome"
-git config --global user.email "seu@email.com"
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
 ```
 
-Isso fica no `~/.gitconfig` global (pessoal, não versionado).
+This lives in the global `~/.gitconfig` (personal, not versioned).
 
-### 6. Finalizar
+### 6. Finish
 
-Feche e reabra o PowerShell 7. O prompt do Oh My Posh deve aparecer com o tema atomic, e todos os aliases (`gst`, `gco`, `ll`, `z`, etc) prontos.
+Close and reopen PowerShell 7. The Oh My Posh prompt should appear with the atomic theme, and all aliases (`gst`, `gco`, `ll`, `z`, etc.) will be ready.
 
-## Como funciona
+## How it works
 
-### Redirecionamento do `$PROFILE`
+### `$PROFILE` redirect
 
-O `$PROFILE` real do PowerShell é apenas uma linha que dá *dot-source* no profile versionado deste repo:
+The real PowerShell `$PROFILE` is just a single line that dot-sources the versioned profile from this repo:
 
 ```powershell
 . "C:\dev\dotfiles\powershell\Microsoft.PowerShell_profile.ps1"
 ```
 
-O path é escrito automaticamente pelo `install.ps1`. Assim posso editar o profile aqui, com Git, sem brigar com a sincronização do OneDrive.
+The path is written automatically by `install.ps1`. That way I can edit the profile here with Git without fighting OneDrive sync.
 
-### Redirecionamento do `.gitconfig`
+### `.gitconfig` redirect
 
-O `~/.gitconfig` global inclui o `git/.gitconfig` deste repo via `[include]`:
+The global `~/.gitconfig` includes the repo's `git/.gitconfig` via `[include]`:
 
 ```ini
 [include]
     path = C:/dev/dotfiles/git/.gitconfig
 ```
 
-Aliases e configs de ferramentas (delta, core.autocrlf) ficam versionados no repo. Dados pessoais (`user.name`, `user.email`) ficam só no global.
+Aliases and tool configs (delta, core.autocrlf) live in the repo. Personal data (`user.name`, `user.email`) stays only in the global config.
 
-### Editar configurações
+### Edit settings
 
 ```powershell
 code $env:DOTFILES\powershell\Microsoft.PowerShell_profile.ps1
 code $env:DOTFILES\git\.gitconfig
 ```
 
-## Ferramentas incluídas
+## Included tools
 
-Lista completa de comandos, aliases e atalhos em [docs/cheatsheet.md](docs/cheatsheet.md).
+A full list of commands, aliases, and shortcuts is in [docs/cheatsheet.md](docs/cheatsheet.md).
 
 ---
 
-**Nota sobre autenticação:** o Git Credential Manager cobre HTTPS via navegador. Se preferir SSH, gere a chave (`ssh-keygen -t ed25519`), adicione a pública em GitHub → Settings → SSH keys, e clone com `git@github.com:SEU_USER/dotfiles.git`.
+**Authentication note:** Git Credential Manager handles HTTPS through the browser. If you prefer SSH, generate a key (`ssh-keygen -t ed25519`), add the public key on GitHub → Settings → SSH keys, and clone with `git@github.com:YOUR_USER/dotfiles.git`.
