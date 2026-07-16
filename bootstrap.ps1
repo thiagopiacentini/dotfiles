@@ -1,10 +1,10 @@
 # =============================================================================
 # bootstrap.ps1
-# Fase 0: instala pre-requisitos do sistema numa maquina Windows nova.
+# Phase 0: installs system prerequisites on a new Windows machine.
 #
-# Roda no Windows PowerShell 5.1 (o padrao do Windows) ou no PowerShell 7.
+# Runs on Windows PowerShell 5.1 (the default on Windows) or PowerShell 7.
 #
-# Idempotente: pula o que ja esta instalado.
+# Idempotent: skips anything already installed.
 # =============================================================================
 
 function Write-Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
@@ -14,50 +14,50 @@ function Write-Warn($msg) { Write-Host "    !!: $msg" -ForegroundColor Yellow }
 function Write-Err($msg)  { Write-Host "    XX: $msg" -ForegroundColor Red }
 
 # ---------- winget ----------
-Write-Step "Verificando winget"
+Write-Step "Checking winget"
 if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-    Write-Err "winget nao encontrado."
-    Write-Host "    Instale 'App Installer' pela Microsoft Store e rode de novo:"
+    Write-Err "winget not found."
+    Write-Host "    Install 'App Installer' from the Microsoft Store and run again:"
     Write-Host "    https://apps.microsoft.com/detail/9nblggh4nns1"
     exit 1
 }
-Write-Ok "winget disponivel"
+Write-Ok "winget available"
 
-# ---------- Pacotes pre-requisito ----------
-# Git.Git ja inclui o Git Bash e o Git Credential Manager.
+# ---------- Prerequisite packages ----------
+# Git.Git already includes Git Bash and the Git Credential Manager.
 $packages = @(
-    @{ Id = 'Git.Git';                     Nome = 'Git (inclui Git Bash e Credential Manager)' }
+    @{ Id = 'Git.Git';                     Nome = 'Git (includes Git Bash and Credential Manager)' }
     @{ Id = 'Microsoft.PowerShell';        Nome = 'PowerShell 7' }
     @{ Id = 'Microsoft.WindowsTerminal';   Nome = 'Windows Terminal' }
     @{ Id = 'JanDeDobbeleer.OhMyPosh';     Nome = 'Oh My Posh' }
     @{ Id = 'Microsoft.VisualStudioCode';  Nome = 'VS Code' }
 )
 
-Write-Step "Instalando pre-requisitos"
+Write-Step "Installing prerequisites"
 foreach ($pkg in $packages) {
     $installed = winget list --id $pkg.Id -e 2>$null | Select-String $pkg.Id
     if ($installed) {
-        Write-Skip "$($pkg.Nome) ja instalado"
+        Write-Skip "$($pkg.Nome) already installed"
         continue
     }
-    Write-Host "    instalando $($pkg.Nome)..."
+    Write-Host "    installing $($pkg.Nome)..."
     winget install --id $pkg.Id -e --accept-source-agreements --accept-package-agreements --silent | Out-Null
     if ($LASTEXITCODE -eq 0) {
-        Write-Ok "$($pkg.Nome) instalado"
+        Write-Ok "$($pkg.Nome) installed"
     } else {
-        Write-Warn "$($pkg.Nome) retornou codigo $LASTEXITCODE"
+        Write-Warn "$($pkg.Nome) returned code $LASTEXITCODE"
     }
 }
 
-# ---------- Atualiza PATH da sessao ----------
+# ---------- Update PATH for this session ----------
 $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" +
             [Environment]::GetEnvironmentVariable("Path", "User")
 
 # ---------- Nerd Font ----------
-Write-Step "Verificando Nerd Font (CaskaydiaCove)"
-# Verifica em ambas as pastas de fontes do Windows:
-#  - C:\Windows\Fonts                              (system-wide, precisa admin pra instalar)
-#  - %LOCALAPPDATA%\Microsoft\Windows\Fonts        (por usuario, nao precisa admin)
+Write-Step "Checking Nerd Font (CaskaydiaCove)"
+# Check both Windows font folders:
+#  - C:\Windows\Fonts                              (system-wide, requires admin to install)
+#  - %LOCALAPPDATA%\Microsoft\Windows\Fonts        (per user, no admin needed)
 $fontDirs = @(
     "$env:LOCALAPPDATA\Microsoft\Windows\Fonts",
     "C:\Windows\Fonts"
@@ -67,44 +67,44 @@ $existingFont = Get-ChildItem -Path $fontDirs -Filter "Caskaydia*NerdFont*.ttf" 
                 Select-Object -First 1
 
 if ($existingFont) {
-    Write-Skip "CaskaydiaCove Nerd Font ja instalada ($($existingFont.Directory))"
+    Write-Skip "CaskaydiaCove Nerd Font already installed ($($existingFont.Directory))"
 } elseif (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
-    Write-Host "    instalando via oh-my-posh (pode demorar alguns segundos)..."
-    # --headless = sem interface interativa (TUI)
-    # Redireciona stderr pra pegar erros. Verifica $LASTEXITCODE de verdade.
+    Write-Host "    installing via oh-my-posh (this may take a few seconds)..."
+    # --headless = no interactive interface (TUI)
+    # Redirect stderr to capture errors. Verify $LASTEXITCODE correctly.
     oh-my-posh font install CaskaydiaCove --headless 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) {
-        Write-Ok "Nerd Font instalada"
+        Write-Ok "Nerd Font installed"
     } else {
-        Write-Warn "oh-my-posh font install falhou (codigo $LASTEXITCODE)"
+        Write-Warn "oh-my-posh font install failed (code $LASTEXITCODE)"
         Write-Warn "Fallback manual:"
-        Write-Warn "  1. Baixe em https://www.nerdfonts.com/font-downloads (CaskaydiaCove)"
-        Write-Warn "  2. Extraia e clique direito nos .ttf > Instalar"
+        Write-Warn "  1. Download from https://www.nerdfonts.com/font-downloads (CaskaydiaCove)"
+        Write-Warn "  2. Extract and right-click the .ttf files > Install"
     }
 } else {
-    Write-Warn "oh-my-posh ainda nao esta no PATH desta sessao."
-    Write-Warn "Reabra o terminal e rode:"
+    Write-Warn "oh-my-posh is not yet on PATH in this session."
+    Write-Warn "Reopen the terminal and run:"
     Write-Warn "  oh-my-posh font install CaskaydiaCove --headless"
 }
 
 # ---------- Final ----------
 Write-Host ""
 Write-Host "=============================================================" -ForegroundColor Green
-Write-Host " Bootstrap concluido!" -ForegroundColor Green
+Write-Host " Bootstrap completed!" -ForegroundColor Green
 Write-Host "=============================================================" -ForegroundColor Green
 Write-Host ""
-Write-Host " Proximos passos:" -ForegroundColor Cyan
+Write-Host " Next steps:" -ForegroundColor Cyan
 Write-Host ""
-Write-Host " 1. FECHE este terminal e abra o PowerShell 7 (pwsh)."
+Write-Host " 1. CLOSE this terminal and open PowerShell 7 (pwsh)."
 Write-Host ""
-Write-Host " 2. Configure a Nerd Font no Windows Terminal e VS Code:"
-Write-Host "    - Windows Terminal:  Settings > Defaults > Appearance > Font"
+Write-Host " 2. Configure the Nerd Font in Windows Terminal and VS Code:"
+Write-Host "    - Windows Terminal: Settings > Defaults > Appearance > Font"
 Write-Host "      => 'CaskaydiaCove Nerd Font'"
-Write-Host "    - VS Code:  settings.json:"
+Write-Host "    - VS Code: settings.json:"
 Write-Host "      'terminal.integrated.fontFamily': `"'CaskaydiaCove Nerd Font', Consolas, monospace`""
 Write-Host ""
-Write-Host " 3. Volte pra pasta do repo e rode a fase 1:"
-Write-Host "    cd <caminho-do-repo>"
+Write-Host " 3. Return to the repo folder and run phase 1:"
+Write-Host "    cd <repo-path>"
 Write-Host "    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass"
 Write-Host "    .\install.ps1"
 Write-Host ""
