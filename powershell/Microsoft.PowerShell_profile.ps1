@@ -79,13 +79,30 @@ function mkcd  { param($dir) New-Item -ItemType Directory -Path $dir -Force | Ou
 # ===== BEGIN nvm-node-yarn (manual - nao mexer no bloco acima) =====
 # Adicionado em 2026-07-16
 
-# Troca versao do Node + reativa o Yarn via Corepack numa unica chamada
-# (necessario pq cada versao instalada pelo nvm-windows eh isolada:
-# trocar de versao "esquece" o corepack ate reativar)
+# Troca versao do Node manipulando PATH diretamente (sem chamar nvm use, que trava)
+# Tambem reativa o Yarn via Corepack (necessario pq cada versao instalada pelo
+# nvm-windows eh isolada: trocar de versao "esquece" o corepack ate reativar)
 function nvmu {
     param([Parameter(Mandatory)][string]$Version)
-    nvm use $Version
+
+    $nvmRoot = "C:\Users\thiag\AppData\Local\nvm"
+    $nodeDir = Join-Path $nvmRoot "v$Version"
+
+    if (-not (Test-Path $nodeDir)) {
+        Write-Host "⚠ Node v$Version nao instalado. Rode: nvm install $Version" -ForegroundColor Yellow
+        return
+    }
+
+    # Remove entradas antigas de node do PATH da sessao
+    $env:PATH = ($env:PATH -split ';' | Where-Object {
+        $_ -notmatch [regex]::Escape($nvmRoot) -and $_ -notmatch 'nodejs'
+    }) -join ';'
+
+    # Injeta a versao certa na frente do PATH
+    $env:PATH = "$nodeDir;$env:PATH"
+
     corepack enable | Out-Null
+    Write-Host "✓ Node $(node --version)" -ForegroundColor Green
 }
 
 function nvmls { nvm list }
@@ -98,10 +115,20 @@ function Invoke-NvmrcCheck {
 
     if (Test-Path .nvmrc) {
         $wanted = (Get-Content .nvmrc -Raw).Trim().TrimStart('v')
-        $current = (nvm current) -replace 'v', ''
+
+        # Pega versao atual via node diretamente (muito mais rapido que nvm current)
+        $current = (node --version 2>$null) -replace 'v', ''
+
         if ($current -ne $wanted) {
-            Write-Host "→ .nvmrc detectado (v$wanted), trocando versao do Node..." -ForegroundColor DarkGray
-            nvmu $wanted
+            $nvmRoot = "C:\Users\thiag\AppData\Local\nvm"
+            $nodeDir = Join-Path $nvmRoot "v$wanted"
+
+            if (Test-Path $nodeDir) {
+                Write-Host "→ .nvmrc detectado (v$wanted), trocando versao do Node..." -ForegroundColor DarkGray
+                nvmu $wanted
+            } else {
+                Write-Host "⚠ Node v$wanted nao instalado. Rode: nvm install $wanted" -ForegroundColor Yellow
+            }
         }
     }
 }
